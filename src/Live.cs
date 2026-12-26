@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
@@ -61,6 +61,7 @@ partial class Buddy : Window
             if (!testing)
             {
                 Clips.Play("问候");
+                if (Clips.AutoRead) Clips.Warm();
             }
         }
         talk.Activate();
@@ -200,7 +201,7 @@ partial class Buddy : Window
     Buddy(bool test)
     {
         testing = test;
-        Title = "LetterBuddy";
+        Title = "ElysiaBuddy";
         WindowStyle = WindowStyle.None;
         ResizeMode = ResizeMode.NoResize;
         AllowsTransparency = true;
@@ -214,7 +215,7 @@ partial class Buddy : Window
         var mail = Talk.Mail();
         mail.HorizontalAlignment = HorizontalAlignment.Right;
         mail.VerticalAlignment = VerticalAlignment.Bottom;
-        Hints.Set(mail, "打开小笺的信箱，聊天、看屏或发送附件。");
+        Hints.Set(mail, "打开爱莉的信箱，聊天、看屏或发送附件。");
         mail.Cursor = System.Windows.Input.Cursors.Hand;
         mail.MouseLeftButtonDown += (s, e) =>
         {
@@ -226,7 +227,7 @@ partial class Buddy : Window
             new WatchOptions(test ? null
                                   : System.IO.Path.Combine(Environment.GetFolderPath(
                                                                Environment.SpecialFolder.LocalApplicationData),
-                                                           "LetterBuddy", "watch-settings.txt"));
+                                                           "ElysiaBuddy.Open", "watch-settings.txt"));
         grid.Children.Add(mail);
         SetupDock(grid);
         ContextMenu = Menu();
@@ -324,6 +325,7 @@ partial class Buddy : Window
                 Clips.Stop();
                 if (talk != null)
                     talk.Shutdown();
+                Clips.ReleaseEngine();
                 tray.Dispose();
             };
             SystemParameters.StaticPropertyChanged += WorkChanged;

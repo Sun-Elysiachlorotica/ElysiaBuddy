@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Diagnostics;
 using System.Text;
@@ -112,7 +112,7 @@ sealed partial class GptClient
     }
     async Task<string> AskCodex(string message, string instructions, string[] pictures, List<string> models)
     {
-        var dir = Path.Combine(Path.GetTempPath(), "LetterBuddyGPT-" + Guid.NewGuid().ToString("N"));
+        var dir = Path.Combine(Path.GetTempPath(), "ElysiaBuddyGPT-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         var s = new ProcessStartInfo(Exe(), "app-server") {
             WorkingDirectory = dir,       UseShellExecute = false,       CreateNoWindow = true,

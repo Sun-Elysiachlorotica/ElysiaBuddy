@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
@@ -151,7 +151,7 @@ class Checks
     [STAThread]
     static int Main(string[] args)
     {
-        var tmp = Path.Combine(Path.GetTempPath(), "LetterBuddyTests-" + Guid.NewGuid().ToString("N"));
+        var tmp = Path.Combine(Path.GetTempPath(), "ElysiaBuddyTests-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(tmp);
         try
         {

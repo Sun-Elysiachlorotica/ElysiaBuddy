@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -23,7 +23,7 @@ sealed partial class Talk
         Put(paper, seal, 0, 0);
         paper.LayoutTransform = new RotateTransform(angle);
         paper.Cursor = System.Windows.Input.Cursors.Hand;
-        Hints.Set(paper, "单击展开小笺，或按住小信封直接拖出来。右键打开菜单。");
+        Hints.Set(paper, "单击展开爱莉，或按住小信封直接拖出来。右键打开菜单。");
         return paper;
     }
 }

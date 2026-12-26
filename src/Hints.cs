@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -54,13 +54,13 @@ static class Hints
         switch (label)
         {
         case "信箱":
-            return "打开信箱，和小笺聊天、发图片或视频。";
+            return "打开信箱，和爱莉聊天、发图片或视频。";
         case "看屏":
             return "框选或按空格选整屏，Esc 取消。寄出后才会把截图发给 " + ChatService.Recipient + "。";
         case "欢呼":
-            return "让小笺为你欢呼，播放欢呼动作和台词。";
+            return "让爱莉为你欢呼，播放欢呼动作和台词。";
         case "飞吻":
-            return "让小笺送你一个飞吻，播放对应台词。";
+            return "让爱莉送你一个飞吻，播放对应台词。";
         case "更多":
             return "管理对话服务、主动看屏、声音和桌宠位置。";
         case "主动看屏":
@@ -72,7 +72,7 @@ static class Hints
         case "看屏设置":
             return "选择主动点评的最短间隔和是否自动朗读。修改后立即生效，重启后保留。";
         case "自动朗读点评":
-            return "用 Windows 系统语音读出新点评。独立于信箱朗读，静音时不播放。关闭会停止当前点评的朗读。";
+            return "按当前语音设置读出新点评。独立于信箱朗读，静音时不播放。关闭会停止当前点评的朗读。";
         case "退出":
             return "关闭桌宠和托盘图标，停止播放和听写。";
         case "对话服务":
@@ -87,16 +87,24 @@ static class Hints
             return "选择当前服务的聊天和看屏模型。切换模型会停止主动看屏，保留聊天和草稿。";
         case "登录 WorkBuddy":
             return "选择 Chinese Site 完成浏览器授权。若已进入命令行，输入 /login 并回车。";
+        case "朗读音源目录":
+            return "打开 VoiceKit 的 Reference 目录。安装引擎后放入 reference.wav 和同名文字稿。";
+        case "专属声线":
+            return "使用本机的 elysia.onnx 微调模型，关闭时使用基础模型。需先准备引擎和音源。";
+        case "系统朗读":
+            return "没有配置本地声线时，可在本次运行中用 Windows 语音朗读。";
+        case "显卡加速":
+            return "优先使用本机 CUDA，加载失败时尝试 CPU。需先配置语音引擎与音源。";
         case "声音":
             return "调整朗读和静音，或播放原声台词。";
         case "贴边收起":
             return "开启后，拖到屏幕边缘松手只留小信封。点信封就能展开。";
         case "鼠标跟随":
-            return "开启后，小笺会朝鼠标移动的方向轻轻转头。";
+            return "开启后，爱莉会朝鼠标移动的方向轻轻转头。";
         case "回到右下角":
-            return "让小笺从隐藏或贴边状态回到主屏幕右下角。";
+            return "让爱莉从隐藏或贴边状态回到主屏幕右下角。";
         case "隐藏":
-            return "收起桌宠和信箱。双击系统托盘里的信封就能找回小笺。";
+            return "收起桌宠和信箱。双击系统托盘里的信封就能找回爱莉。";
         case "静音":
             return "关闭或恢复桌宠的全部声音，动作和聊天不受影响。";
         case "自动朗读回复":

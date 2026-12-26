@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -16,7 +16,7 @@ sealed class WatchCard : Window
     readonly StackPanel stack = new StackPanel();
     internal WatchCard(Window owner, Action stop, bool continuous = false)
     {
-        Title = "小笺 · 主动看屏";
+        Title = "爱莉 · 主动看屏";
         Owner = owner;
         ShowActivated = false;
         ShowInTaskbar = false;

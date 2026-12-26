@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
@@ -14,7 +14,7 @@ partial class Buddy
             return;
         if (pickingWatch || (talk != null && talk.WatchInUse))
         {
-            MessageBox.Show("请等回复、选区或听写结束，再选择模型。", "小笺的信箱");
+            MessageBox.Show("请等回复、选区或听写结束，再选择模型。", "爱莉的信箱");
             return;
         }
         choosingModel = true;
@@ -28,7 +28,7 @@ partial class Buddy
                 return;
             if (wb != ChatService.Tencent || pickingWatch || (talk != null && talk.WatchInUse))
             {
-                MessageBox.Show("当前服务或对话状态已改变，请重新选择。", "小笺的信箱");
+                MessageBox.Show("当前服务或对话状态已改变，请重新选择。", "爱莉的信箱");
                 return;
             }
             try
@@ -37,7 +37,7 @@ partial class Buddy
             }
             catch
             {
-                MessageBox.Show("无法保存模型，已保留原设置。", "小笺的信箱");
+                MessageBox.Show("无法保存模型，已保留原设置。", "爱莉的信箱");
                 return;
             }
             StopWatch();
@@ -88,7 +88,7 @@ sealed class ModelPicker : Window
     {
         wb = tencent;
         client = new GptClient(wb);
-        Title = "小笺 · 选择模型";
+        Title = "爱莉 · 选择模型";
         FontFamily = new FontFamily("Microsoft YaHei UI");
         Width = Math.Min(388, area.Width - 12);
         Height = Math.Min(526, area.Height - 12);

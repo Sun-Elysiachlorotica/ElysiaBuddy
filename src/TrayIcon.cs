@@ -12,7 +12,7 @@ sealed class TrayIcon : IDisposable
     {
         ContextMenu = menu;
         image = System.Drawing.Icon.ExtractAssociatedIcon(Forms.Application.ExecutablePath);
-        icon = new Forms.NotifyIcon { Icon = image, Text = "小笺的信箱 · 双击找回桌宠，右键打开菜单",
+        icon = new Forms.NotifyIcon { Icon = image, Text = "爱莉的信箱 · 双击找回桌宠，右键打开菜单",
                                       Visible = true };
         icon.MouseDoubleClick += (s, e) =>
         {

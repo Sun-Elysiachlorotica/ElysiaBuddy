@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -83,7 +83,7 @@ partial class Buddy
         }
         catch (Exception)
         {
-            MessageBox.Show("未能保存看屏设置，已保留原设置。", "小笺 · 看屏设置");
+            MessageBox.Show("未能保存看屏设置，已保留原设置。", "爱莉 · 看屏设置");
             return;
         }
         if (!read)

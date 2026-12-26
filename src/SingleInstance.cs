@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Threading;
 
 partial class Buddy
@@ -6,7 +6,7 @@ partial class Buddy
     static void RunPet(System.Windows.Application app, string[] args)
     {
         bool first;
-        using (var wake = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\LetterBuddy.Letter.Show",
+        using (var wake = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\ElysiaBuddy.Open.Letter.Show",
                                               out first))
         {
             if (!first)

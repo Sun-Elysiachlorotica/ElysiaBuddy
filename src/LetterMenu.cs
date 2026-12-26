@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Markup;
@@ -98,6 +98,9 @@ partial class Buddy
         case "看屏设置":
             c.Children.Add(Ink("M2,5 H18 M2,10 H18 M2,15 H18 M6,3 V7 M14,8 V12 M8,13 V17", plum));
             break;
+        case "专属声线":
+        case "显卡加速":
+        case "系统朗读":
         case "声音":
         case "自动朗读回复":
         case "自动朗读点评":
@@ -125,6 +128,7 @@ partial class Buddy
             c.Children.Add(
                 Ink("M5,4 H15 Q16,4 16,5 V15 Q16,16 15,16 H5 Q4,16 4,15 V5 Q4,4 5,4Z", plum, "#FFE3EE"));
             break;
+        case "朗读音源目录":
         case "打开原声文件夹":
             c.Children.Add(Ink("M2,5 H8 L10,7 H18 V16 H2Z M2,9 H18", plum, "#FFE3EE"));
             break;
@@ -247,6 +251,16 @@ partial class Buddy
                    if (!v)
                        Clips.StopChatReading(CommentAudioStatus);
                });
+        var profile = Toggle(sound, "专属声线", () => Clips.Tuned, Clips.SetTuned);
+        var gpu = Toggle(sound, "显卡加速", () => Clips.Accelerated, Clips.SetAcceleration);
+        var system = Toggle(sound, "系统朗读", () => Clips.SystemVoice, v => { Clips.Stop(); Clips.SystemVoice = v; });
+        sound.SubmenuOpened += delegate
+        {
+            profile.IsEnabled = Clips.CanTune && Clips.HasReference();
+            gpu.IsEnabled = Clips.HasReference();
+            system.IsEnabled = !Clips.HasReference();
+        };
+        Choice(sound, "朗读音源目录", Clips.OpenReference);
         Choice(sound, "暂停 / 继续", Clips.Pause, true);
         Choice(sound, "停止朗读", Clips.Stop);
         var voice = Choice(sound, "原声台词", null, true);

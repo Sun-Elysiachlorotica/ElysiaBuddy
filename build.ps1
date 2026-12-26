@@ -19,9 +19,14 @@ try {
     if ($LASTEXITCODE) { throw 'Icon helper compilation failed.' }
     $helper = Start-Process -FilePath "$out\IconMaker.exe" -ArgumentList icon -WorkingDirectory $out -WindowStyle Hidden -PassThru -Wait
     if ($helper.ExitCode -ne 0 -or !(Test-Path Letter.ico)) { throw 'Icon generation failed.' }
-    & $csc @flags /target:winexe /out:LetterBuddy.exe /win32icon:Letter.ico @src
+    & $csc @flags /target:winexe /out:ElysiaBuddy.exe /win32icon:Letter.ico @src
     if ($LASTEXITCODE) { throw 'Build failed. Exit any running copy before building.' }
-    Copy-Item "$PSScriptRoot\src\App.config" "$out\LetterBuddy.exe.config" -Force
+    Copy-Item "$PSScriptRoot\src\App.config" "$out\ElysiaBuddy.exe.config" -Force
+    $kit = Join-Path $out 'VoiceKit'
+    New-Item -ItemType Directory -Force -Path $kit | Out-Null
+    foreach ($file in 'speak.py','gpu_voice.py','smooth.py','setup.ps1') {
+        Copy-Item "$PSScriptRoot\VoiceKit\$file" $kit -Force
+    }
     if ($Test -or $Preview) {
         & $csc @flags /target:exe /main:Checks /out:Checks.exe @src "$PSScriptRoot\tests\Checks.cs"
         if ($LASTEXITCODE) { throw 'Test build failed.' }
@@ -29,5 +34,5 @@ try {
         if ($Preview) { & .\Checks.exe preview } else { & .\Checks.exe }
         if ($LASTEXITCODE) { throw 'Checks failed.' }
     }
-    Write-Host "Built $out\LetterBuddy.exe"
+    Write-Host "Built $out\ElysiaBuddy.exe"
 } finally { Pop-Location }

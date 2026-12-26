@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
@@ -81,7 +81,7 @@ sealed class PetMemory
         response = null;
         remove = null;
         string t = Clean(text);
-        if (Regex.IsMatch(t, @"^(?:小笺[，, " +
+        if (Regex.IsMatch(t, @"^(?:爱莉(?:希雅)?[，, " +
                              @"]*)?(?:你还记得我什么|你记得我什么|你记住了什么|你记得哪些事|查看记忆|" +
                              @"我让你记住了什么)[？?]?$"))
         {
@@ -92,7 +92,7 @@ sealed class PetMemory
             return true;
         }
         var m = Regex.Match(
-            t, @"^(?:小笺[，, ]*)?(?:请|帮我|麻烦你)?(?:记住|记一下|记下)(?:这件事|这一点)?[，,:： ]*(.+)$");
+            t, @"^(?:爱莉(?:希雅)?[，, ]*)?(?:请|帮我|麻烦你)?(?:记住|记一下|记下)(?:这件事|这一点)?[，,:： ]*(.+)$");
         if (m.Success && !Regex.IsMatch(t, "[?？]$"))
         {
             string f = Clean(m.Groups[1].Value);
@@ -107,7 +107,7 @@ sealed class PetMemory
             }
             return true;
         }
-        var d = Regex.Match(t, @"^(?:小笺[，, ]*)?(?:请|帮我)?(?:忘掉|忘记|别再记着)[，,:： ]*(.+)$");
+        var d = Regex.Match(t, @"^(?:爱莉(?:希雅)?[，, ]*)?(?:请|帮我)?(?:忘掉|忘记|别再记着)[，,:： ]*(.+)$");
         if (d.Success && !Regex.IsMatch(t, "[?？]$"))
         {
             string key = Clean(d.Groups[1].Value);

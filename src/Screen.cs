@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
@@ -76,7 +76,7 @@ sealed partial class Talk
                                  Width = w,
                                  Height = h,
                                  Cursor = Cursors.Cross,
-                                 Title = "小笺 · 选择画面",
+                                 Title = "爱莉 · 选择画面",
                                  Background = Brushes.Black };
         var layer =
             new Canvas { ClipToBounds = true, Background = new ImageBrush(frame) { Stretch = Stretch.Fill } };

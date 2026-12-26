@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
@@ -8,7 +8,7 @@ using System.Diagnostics;
 static partial class Clips
 {
     static readonly string Root = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LetterBuddy", "clips");
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ElysiaBuddy.Open", "clips");
     static readonly string[] Types = { "问候", "欢呼", "飞吻", "摸头", "回复" };
     static readonly Dictionary<string, int> Index = new Dictionary<string, int>();
     static MediaPlayer player;
@@ -46,6 +46,7 @@ static partial class Clips
             {
             }
         }
+        ReleaseFile();
     }
     public static void Play(string which)
     {

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
@@ -42,7 +42,7 @@ partial class Buddy
             Home();
         if (talk != null && talk.WatchInUse)
         {
-            MessageBox.Show(this, "请等听写或本次对话结束后再开启。", "小笺 · 主动看屏");
+            MessageBox.Show(this, "请等听写或本次对话结束后再开启。", "爱莉 · 主动看屏");
             return;
         }
         pickingWatch = true;
@@ -64,7 +64,7 @@ partial class Buddy
         {
             Opacity = old;
             if (IsVisible)
-                MessageBox.Show(this, "暂时无法选取画面，请稍后重新开启。", "小笺 · 主动看屏");
+                MessageBox.Show(this, "暂时无法选取画面，请稍后重新开启。", "爱莉 · 主动看屏");
         }
         finally
         {
@@ -77,7 +77,7 @@ partial class Buddy
             return;
         if (area.Width < 64 || area.Height < 48)
         {
-            MessageBox.Show(this, "选区太小啦，请重新框选稍大一些的画面。", "小笺 · 主动看屏");
+            MessageBox.Show(this, "选区太小啦，请重新框选稍大一些的画面。", "爱莉 · 主动看屏");
             return;
         }
         try
@@ -87,7 +87,7 @@ partial class Buddy
         catch
         {
             StopWatch();
-            MessageBox.Show(this, "主动看屏未能启动，请重新选择。", "小笺 · 主动看屏");
+            MessageBox.Show(this, "主动看屏未能启动，请重新选择。", "爱莉 · 主动看屏");
         }
     }
     void BeginWatch(D.Rectangle area, bool continuous = false)
@@ -236,7 +236,7 @@ partial class Buddy
         else if (status.Contains("正在合成"))
             UpdateWatch("正在准备语音", watchLast);
         else
-            UpdateWatch("小笺 · 看屏中", watchLast);
+            UpdateWatch("爱莉 · 看屏中", watchLast);
     }
     void WatchTick(object sender, EventArgs e)
     {
@@ -391,7 +391,7 @@ partial class Buddy
             var time = clock.Elapsed.TotalSeconds;
             ScheduleWatch(time);
             watchHideAt = Math.Min(time + 16, watchNext);
-            UpdateWatch("小笺 · 看屏中", reply);
+            UpdateWatch("爱莉 · 看屏中", reply);
             if (watchOptions.ReadAloud && !Clips.Muted)
             {
                 if (Clips.Configured())

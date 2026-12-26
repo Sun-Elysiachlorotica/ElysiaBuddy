@@ -1,4 +1,4 @@
-# 参与 LetterBuddy
+# 参与 ElysiaBuddy
 
 请在 Windows x64 下运行 <code>.\build.ps1 -Test</code>。修改界面时再运行 <code>.\build.ps1 -Preview</code>，检查默认缩放和高 DPI 下的布局。提交前确认没有带入本地数据、密钥、私人截图、录音或未经授权的素材。
 

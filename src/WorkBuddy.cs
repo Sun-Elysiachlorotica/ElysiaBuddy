@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Diagnostics;
 using System.Text;
@@ -11,7 +11,7 @@ using Obj = System.Collections.Generic.Dictionary<string, object>;
 static partial class ChatService
 {
     internal static string DataDir =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LetterBuddy");
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ElysiaBuddy.Open");
     public static bool Tencent { get; private set; }
     const string Astra = "gpt-6.3-astra";
     static string wbModel, codexModel;
@@ -174,7 +174,7 @@ partial class Buddy
             return;
         if (pickingWatch || (talk != null && talk.WatchInUse))
         {
-            MessageBox.Show(this, "请等当前回复、选区或听写结束，再切换服务。", "小笺的信箱");
+            MessageBox.Show(this, "请等当前回复、选区或听写结束，再切换服务。", "爱莉的信箱");
             return;
         }
         StopWatch();
@@ -185,7 +185,7 @@ partial class Buddy
         }
         catch
         {
-            MessageBox.Show(this, "无法保存服务设置，已保留原来的选择。", "小笺的信箱");
+            MessageBox.Show(this, "无法保存服务设置，已保留原来的选择。", "爱莉的信箱");
             return;
         }
         if (talk != null)
@@ -299,7 +299,7 @@ sealed partial class GptClient
             if (File.Exists(wt))
             {
                 Process.Start(new ProcessStartInfo(
-                    wt, "-w new new-tab --title " + Q("小笺 · 腾讯登录") + " --suppressApplicationTitle -d " +
+                    wt, "-w new new-tab --title " + Q("爱莉 · 腾讯登录") + " --suppressApplicationTitle -d " +
                             Q(login) + " " + Q(Node) + " " + Q(Entry)) { UseShellExecute = true });
             }
             else
@@ -308,7 +308,7 @@ sealed partial class GptClient
         }
         catch
         {
-            MessageBox.Show("无法启动登录窗口，请检查 WorkBuddy Code 组件和 Node.js。", "小笺的信箱");
+            MessageBox.Show("无法启动登录窗口，请检查 WorkBuddy Code 组件和 Node.js。", "爱莉的信箱");
         }
     }
     const string Denied =
@@ -384,7 +384,7 @@ sealed partial class GptClient
         var data = utf.GetBytes(input + "\n");
         s.WorkingDirectory = Directory
                                  .CreateDirectory(Path.Combine(Path.GetTempPath(),
-                                                               "LetterBuddyWB-" + Guid.NewGuid().ToString("N")))
+                                                               "ElysiaBuddyWB-" + Guid.NewGuid().ToString("N")))
                                  .FullName;
         using (var p = new Process { StartInfo = s })
         {
@@ -491,7 +491,7 @@ sealed partial class GptClient
 sealed class WorkBuddyLoginException : Exception
 {
     public WorkBuddyLoginException()
-        : base("请右键小笺 → 更多 → 对话服务 → 登录 WorkBuddy。若已进入命令行，请输入 /login " +
+        : base("请右键爱莉 → 更多 → 对话服务 → 登录 WorkBuddy。若已进入命令行，请输入 /login " +
                "并回车，选择中国站重新授权。")
     {
     }

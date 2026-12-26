@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -189,7 +189,7 @@ sealed partial class Talk
         var avatar = new Image { Source = Mascot.Load(0), Width = 88, Height = 88 };
         RenderOptions.SetBitmapScalingMode(avatar, BitmapScalingMode.HighQuality);
         Put(c, avatar, 12, 8);
-        var name = Label("小笺的信箱", 22, "#702643");
+        var name = Label("爱莉的信箱", 22, "#702643");
         name.FontWeight = FontWeights.Bold;
         Put(c, name, 109, 26);
         status.MaxWidth = 131;
