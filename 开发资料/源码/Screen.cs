@@ -90,7 +90,7 @@ sealed partial class Talk {
    glass.Deactivated+=delegate{if(!done&&glass.IsVisible)glass.Dispatcher.BeginInvoke(new Action(()=>{if(!done&&glass.IsVisible)glass.Close();}));};
    glass.ShowDialog();return selected;
  }
- internal bool WatchInUse {get{return busy||decoding||listener!=null||closing;}}
+ internal bool WatchInUse {get{return calling||busy||decoding||listener!=null||closing;}}
  internal bool WatchBlocked {get{return IsVisible||WatchInUse;}}
  internal static D.Rectangle PickForWatch(Matrix dpi,string interval,bool continuous){
    var desktop=F.SystemInformation.VirtualScreen;

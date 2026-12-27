@@ -27,7 +27,7 @@ partial class Buddy:Window {
    if(!IsVisible)Home();
    Unfold(false);
    if(talk==null){talk=new Talk(Kiss,Cheer,false);talk.Owner=this;}
-   if(!talk.IsVisible){
+   if(talk.Owner==null)talk.Owner=this;if(!talk.IsVisible){
      var area=AreaAtPet();
      double x=Left>area.Left+talk.Width+15?Left-talk.Width-10:Left+Width+10;
      talk.Left=Math.Max(area.Left,Math.Min(x,area.Right-talk.Width));
@@ -179,8 +179,8 @@ partial class Buddy:Window {
      Left+=(Width-size)/2;Top+=(Height-size)/2;Width=Height=size;
    };
    if(!test){
-     Clips.Prepare();tray=new TaskbarIcon{Icon=new System.Drawing.Icon(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Letter.ico"),16,16),ToolTipText="爱莉的信箱 · 双击找回桌宠，右键打开菜单",ContextMenu=Menu()};
-     tray.TrayMouseDoubleClick+=delegate{Home();};
+     Clips.Prepare();talk=new Talk(Kiss,Cheer,false);tray=new TaskbarIcon{Icon=new System.Drawing.Icon(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Letter.ico"),16,16),ToolTipText="爱莉的信箱 · 双击找回桌宠，右键打开菜单",ContextMenu=Menu()};
+     Loaded+=delegate{if(talk.Owner==null)talk.Owner=this;};tray.TrayMouseDoubleClick+=delegate{Home();};
      Closed+=delegate{StopWatch();SystemParameters.StaticPropertyChanged-=WorkChanged;timer.Stop();Clips.Stop();Clips.ReleaseEngine();if(talk!=null)talk.Shutdown();tray.Dispose();};
      SystemParameters.StaticPropertyChanged+=WorkChanged;
      IsVisibleChanged+=delegate{if(IsVisible){if(edge==Side.None)timer.Start();}else {StopWatch();timer.Stop();Clips.Stop();}};

@@ -92,7 +92,7 @@ sealed partial class Talk {
    string answer,forget;
    try{
      if(!memory.Command(text,out answer,out forget))return false;
-     if(forget!=null){
+     if(forget!=null){ForgetDays(forget);
        contextFrom=messages.Count;
        SaveHistory();     }
      Bubble(text,true);Bubble(answer,false);input.Clear();FocusInput();

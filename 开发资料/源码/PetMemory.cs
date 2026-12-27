@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
@@ -11,6 +11,19 @@ sealed class PetMemory {
  readonly string path;
  readonly List<string> facts=new List<string>();
  bool failed;
+ public string[] Items {get{if(failed)throw new IOException("记忆文件不可读");return facts.AsEnumerable().Reverse().ToArray();}}
+ public void Change(string original,string value){
+   var next=new List<string>(facts);
+   if(original!=null&&!next.Remove(original))throw new InvalidOperationException("记忆已变化，请重新打开。");
+   if(value!=null){
+     value=Clean(value);
+     if(value.Length==0||value.Length>220||Sensitive(value))throw new ArgumentException("请填写 1 到 220 字，避免密钥、号码等敏感内容。");
+     if(next.Contains(value)||next.Count>=200)throw new ArgumentException("记忆重复或已达 200 条上限。");
+     if(Name(value)&&next.Any(Name))throw new ArgumentException("请直接修改已有的称呼。");
+     next.Add(value);
+   }
+   Commit(next);
+ }
  public PetMemory(string file){
    path=file;
    try{
@@ -33,7 +46,7 @@ sealed class PetMemory {
    facts.Clear();facts.AddRange(next);
  }
  static string Clean(string s){return Regex.Replace(s,@"\s+"," ").Trim(' ','，',',','：',':','。','！','!','~','～');}
- static bool Sensitive(string text){
+ internal static bool Sensitive(string text){
    return Regex.IsMatch(text,@"密码|口令|验证码|身份证|令牌|密钥|银行卡|手机号|住址|token|password|api.?key|sk-|https?://|\d{7}|@",RegexOptions.IgnoreCase);
  }
  static bool Name(string text){return Regex.IsMatch(text,@"^(?:以后|今后)?(?:请)?(?:叫我|称呼我|我叫|我的名字是|我的昵称是)");}

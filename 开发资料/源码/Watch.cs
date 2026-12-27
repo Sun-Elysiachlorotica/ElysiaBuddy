@@ -73,7 +73,7 @@ partial class Buddy {
  void StopWatch(){StopWatch(false);}
  void StopWatch(bool alreadyClosed){
    if(watchCard==null)return;
-   var card=watchCard;watchCard=null;
+   var card=watchCard;watchCard=null;WatchBatch.Theme="";
    watchTimer.Stop();watchTimer.Tick-=WatchTick;
    SystemEvents.DisplaySettingsChanged-=WatchDisplayChanged;
    SystemEvents.SessionSwitch-=WatchSessionChanged;

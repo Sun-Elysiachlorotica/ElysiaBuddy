@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Diagnostics;
 using System.Text;
@@ -83,6 +83,7 @@ sealed partial class Talk {
  string draftScope=ChatService.Scope;
  readonly Dictionary<string,Tuple<string,PetMedia>> drafts=new Dictionary<string,Tuple<string,PetMedia>>();
  public void ServiceChanged(){
+   if(temporary){input.Clear();attachment=null;PreviewAttachment();}
    drafts[draftScope]=Tuple.Create(input.Text,attachment!=null&&attachment.Screen?null:attachment);
    draftScope=ChatService.Scope;
    Tuple<string,PetMedia> draft;
@@ -93,6 +94,7 @@ sealed partial class Talk {
    ModelChanged();
    messages.Clear();sent.Clear();contextFrom=0;
    memory=new PetMemory(Path.Combine(Data,test?"sandbox-facts.dat":ChatService.FactsFile));
+   LoadStyle();LoadDays();
    if(!test)LoadHistory();
    RefreshFeed();PreviewAttachment();
  }

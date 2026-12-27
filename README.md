@@ -4,23 +4,34 @@
   <img src="docs/cheer.png" width="125" alt="欢呼">
   <h1>爱莉的信箱 · ElysiaBuddy</h1>
   <p>双击爱莉写一封信，给她看一张照片，或者框选一块屏幕让她陪你一起看。</p>
-  <p><a href="https://github.com/sky1145142024/ElysiaBuddy/releases/latest"><b>下载 Windows 原版</b></a> · <a href="#connect">接入对话服务</a> · <a href="#voice">专属声线</a> · <a href="#privacy">隐私</a></p>
+  <p><a href="https://github.com/Sun-Elysiachlorotica/ElysiaBuddy/releases/latest"><b>下载 Windows 原版</b></a> · <a href="#connect">接入对话服务</a> · <a href="#voice">专属声线</a> · <a href="#privacy">隐私</a></p>
 </div>
 
 ## 下载和启动
 
-v1.1.0 使用原版的启动器、桌宠程序、捧花图片、飞吻和欢呼表情、五组动作原声、日常与晚安参考音，以及微调后的专属声线。支持 Windows 10 / 11 x64，需 .NET Framework 4.8。程序未签名。
+v1.2.0 新增陪伴功能，保留原版的捧花图片、飞吻和欢呼表情、五组动作原声、日常与晚安参考音，以及微调后的专属声线。支持 Windows 10 / 11 x64，需 .NET Framework 4.8。程序未签名。
 
 | 下载文件 | 用途 |
 | --- | --- |
-| [ElysiaBuddy-Original-v1.1.0-win-x64.zip](https://github.com/sky1145142024/ElysiaBuddy/releases/download/v1.1.0/ElysiaBuddy-Original-v1.1.0-win-x64.zip) | **先下载这个主包**，约 1.16 GB。包含桌宠、原声、语音模型、CPU 推理组件、FFmpeg 和 WorkBuddy 命令行 |
-| [ElysiaBuddy-Original-v1.1.0-gpu.zip](https://github.com/sky1145142024/ElysiaBuddy/releases/download/v1.1.0/ElysiaBuddy-Original-v1.1.0-gpu.zip) | 可选，约 922 MB。用于 NVIDIA 显卡加速，需配套 CUDA 运行库，无法单独运行 |
+| [ElysiaBuddy-Original-v1.2.0-win-x64.zip](https://github.com/Sun-Elysiachlorotica/ElysiaBuddy/releases/download/v1.2.0/ElysiaBuddy-Original-v1.2.0-win-x64.zip) | **先下载这个主包**，约 1.16 GB。包含桌宠、原声、语音模型、CPU 推理组件、FFmpeg 和 WorkBuddy 命令行 |
+| [ElysiaBuddy-Original-v1.1.0-gpu.zip](https://github.com/Sun-Elysiachlorotica/ElysiaBuddy/releases/download/v1.1.0/ElysiaBuddy-Original-v1.1.0-gpu.zip) | 可选，约 922 MB。用于 NVIDIA 显卡加速，需配套 CUDA 运行库，无法单独运行 |
+
+已安装 v1.1.0 的用户可以只下载[小型更新包](https://github.com/Sun-Elysiachlorotica/ElysiaBuddy/releases/download/v1.2.0/ElysiaBuddy-Original-v1.2.0-update.zip)。退出爱莉后解压到原安装目录的上一级，合并同名文件夹并替换文件。GPU 扩展沿用 v1.1.0。
 
 1. 将主包完整解压到简短、可写的目录，如 D:\Pets。打开 **ElysiaBuddy-Original**，双击 **启动爱莉.exe**。不要把启动器和 ElysiaVoice 文件夹分开。
 2. 双击爱莉打开信箱。单击摸头，按住拖动，滚轮缩放。拖到屏幕边缘可收起，点击小信封恢复。再次运行启动器可以找回隐藏的爱莉。
 3. 右键爱莉或托盘信封，进入 **更多 → 对话服务**，按下方说明选择已登录的服务或配置 API。软件不附带账号、密钥或模型额度。
 
-GitHub 自动生成的 Source code 压缩包只提供源码和小型素材。需要直接运行时请用上表的主包。旧的 [v1.0.0 重绘版](https://github.com/sky1145142024/ElysiaBuddy/releases/tag/v1.0.0) 保留在历史版本中，两版的设置和聊天记录相互独立。
+GitHub 自动生成的 Source code 压缩包只提供源码和小型素材。需要直接运行时请用上表的主包。旧的 [v1.0.0 重绘版](https://github.com/Sun-Elysiachlorotica/ElysiaBuddy/releases/tag/v1.0.0) 保留在历史版本中，两版的设置和聊天记录相互独立。
+
+## 新版信箱 · v1.2.0
+
+- 「回忆与偏好」支持编辑长期记忆、搜索最近 12 轮对话、设置措辞和自动记忆。
+- 「临时寄信」每封独立发送，不带旧对话或偏好，不写入信箱。服务商仍可能保留请求。
+- 「日常」默认在本机摘录普通来信中的经历和计划，最多 80 条。可整理旧信、删除摘记或关闭自动摘记。相关摘记可能随普通来信发送给当前服务。
+- 「日常」可设置生日与主动留信，默认 8 至 23 点间收起信箱时每两小时留信，未读时不重复。清空聊天也会清空经历手记。
+- 「日常 → 语音通话」接通后使用 Windows 中文语音识别逐句发送文字，点击「打断重听」可中断。需要麦克风、语音包和已配置的对话服务。
+- 「日常 → 观影 / 游戏 / 学习」框选后收起信箱即可开始连续看屏。画面将定期发送给所选服务，请避开私人内容，用完点停止。通话和看屏可能消耗额度。
 
 <a id="connect"></a>
 ## 接入对话服务
@@ -65,6 +76,6 @@ GitHub 自动生成的 Source code 压缩包只提供源码和小型素材。需
 powershell -NoProfile -ExecutionPolicy Bypass -File .\开发资料\源码\buildChat.ps1
 ~~~
 
-[使用说明](使用说明.txt) · [详细说明](ElysiaVoice/ElysiaBuddy/说明.txt) · [源码](开发资料/源码) · [小笺版](https://github.com/sky1145142024/LetterBuddy)
+[使用说明](使用说明.txt) · [详细说明](ElysiaVoice/ElysiaBuddy/说明.txt) · [源码](开发资料/源码) · [小笺版](https://github.com/Sun-Elysiachlorotica/LetterBuddy)
 
 非官方同人项目。[MIT 许可](LICENSE) 仅适用于本项目自有代码。角色、图片、配音、语音模型和第三方组件的权利归各自权利人，相关许可见 [许可目录](ElysiaVoice/许可) 及随附组件。
