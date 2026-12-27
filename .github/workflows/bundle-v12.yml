@@ -1,0 +1,47 @@
+name: Assemble verified Windows bundle for v1.2.0
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      FILE: ElysiaBuddy-Original-v1.2.0-win-x64.zip
+    steps:
+      - name: Download pinned release assets
+        run: |
+          gh api "repos/$GH_REPO/releases/assets/950977667" -H 'Accept: application/octet-stream' > update.zip
+          gh api "repos/$GH_REPO/releases/assets/946114392" -H 'Accept: application/octet-stream' > base.zip
+          echo 'cbfea36024ebcf10c92ce25763e38ddb92a20191287600a29019283d092b27ed  update.zip' | sha256sum -c -
+          echo 'f211caaaa718f632fadf08232b148562b246c1e6d8796056aa1a8f4d17725a79  base.zip' | sha256sum -c -
+      - name: Replace four files and compare all uncompressed hashes
+        shell: python
+        run: |
+          import os, zipfile, hashlib, shutil
+          base = zipfile.ZipFile('base.zip')
+          patch = zipfile.ZipFile('update.zip')
+          assert set(patch.namelist()) == {'ElysiaBuddy-Original/' + f for f in (
+              '启动爱莉.exe', '使用说明.txt', 'ElysiaVoice/ElysiaBuddy/ElysiaChat.exe', 'ElysiaVoice/ElysiaBuddy/说明.txt')}
+          assert set(patch.namelist()) <= set(base.namelist())
+          expected = {}
+          with zipfile.ZipFile(os.environ['FILE'], 'w', zipfile.ZIP_DEFLATED, compresslevel=3) as out:
+              for name in base.namelist():
+                  source = patch if name in patch.NameToInfo else base
+                  with source.open(name) as src, out.open(name, 'w') as dst:
+                      digest = hashlib.sha256()
+                      while chunk := src.read(1024**2):
+                          digest.update(chunk)
+                          dst.write(chunk)
+                      expected[name] = digest.digest()
+          with zipfile.ZipFile(os.environ['FILE']) as check:
+              assert check.namelist() == base.namelist()
+              for name in check.namelist():
+                  with check.open(name) as src:
+                      assert hashlib.file_digest(src, 'sha256').digest() == expected[name]
+      - name: Attach verified bundle
+        run: |
+          sha256sum "$FILE"
+          gh release upload v1.2.0 "$FILE"
