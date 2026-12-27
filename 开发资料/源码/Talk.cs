@@ -194,7 +194,7 @@ sealed partial class Talk:Window {
      else if(System.Text.RegularExpressions.Regex.IsMatch(text,"^(亲亲|飞吻|给我一个飞吻|来个飞吻)[！!。~～]*$"))kiss();
      else if(!Clips.Configured())Clips.Play("回复");
      }finally{Clips.ActionOnly=false;}
-     Clips.SpeakIfEnabled(reply,s=>status.Text=s);
+     Clips.SpeakIfEnabled(reply,s=>status.Text=s,text);
    }catch(Exception ex){if(!closing){if(!IsVisible&&files!=null&&files.Screen)attachment=null;status.Text="暂未寄出";RefreshFeed();PreviewAttachment();Bubble(ex.GetType()==typeof(Exception)||ex is TimeoutException||ex is WorkBuddyLoginException?ex.Message:"连接失败，请检查网络和 "+ChatService.Quota+" 登录状态。",false);input.Text=text;input.CaretIndex=text.Length;}}
    finally{busy=false;input.IsReadOnly=false;}
  }

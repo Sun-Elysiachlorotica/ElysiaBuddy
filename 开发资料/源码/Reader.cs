@@ -22,6 +22,42 @@ static partial class Clips {
  static Process synth;
  static Process engine;
  static bool engineGpu,engineTuned;
+ static bool engineNatural,firstChunk;
+ static readonly string NaturalScript=Path.GetFullPath(Path.Combine(Kit,"..","Natural","service.py"));
+ static readonly string NaturalDir=Path.GetDirectoryName(NaturalScript);
+ static readonly string NaturalPython=Path.Combine(NaturalDir,"env","Scripts","python.exe");
+ public static bool Installed{get{return File.Exists(NaturalPython)&&File.Exists(Path.Combine(NaturalDir,"ready-v13.flag"))&&File.Exists(NaturalScript);}}
+ static readonly string ExpressScript=Path.Combine(Path.GetDirectoryName(NaturalScript),"express.py");
+ static string ExpressOff{get{return Path.Combine(Path.GetDirectoryName(UseBaseFlag),"expression-off.flag");}}
+ static bool engineExpress;
+ public static bool Express{get{return Natural&&File.Exists(ExpressScript)&&!File.Exists(ExpressOff);}}
+ public static void SetExpress(bool value){
+   try{
+     Directory.CreateDirectory(Path.GetDirectoryName(ExpressOff));
+     if(value)File.Delete(ExpressOff);else File.WriteAllText(ExpressOff,"v2");
+     Stop();ReleaseEngine();retryGpu=DateTime.MinValue;Warm();
+   }catch{System.Windows.MessageBox.Show("无法保存语气设置。","爱莉的信箱");}
+ }
+ static string Tone(string message){
+   if(string.IsNullOrWhiteSpace(message))return "";
+   if(System.Text.RegularExpressions.Regex.IsMatch(message,"睡觉|晚安|好梦|睡不着|失眠"))return "night";
+   if(System.Text.RegularExpressions.Regex.IsMatch(message,"难过|没通过|不开心|失落|压力|好累|累了|焦虑|害怕|不舒服|想哭|安慰|失败|心情不好|好烦"))return "care";
+   if(System.Text.RegularExpressions.Regex.IsMatch(message,"教我|怎么解|公式|认真|讲解|分析|代码|报错|齿轮|推导|解题"))return "serious";
+   if(System.Text.RegularExpressions.Regex.IsMatch(message,"好消息|成功了|搞定了|通过了|开心|太好了|恭喜|庆祝|打鸡血|打气"))return "happy";
+   if(System.Text.RegularExpressions.Regex.IsMatch(message,"撒娇|抱抱|想你|亲亲|卖萌"))return "sweet";
+   if(System.Text.RegularExpressions.Regex.IsMatch(message,"开玩笑|逗我|俏皮|猜猜|秘密"))return "play";
+   return "";
+ }
+ static string NaturalOff{get{return Path.Combine(Path.GetDirectoryName(UseBaseFlag),"natural-off.flag");}}
+ public static bool Natural{get{return Accelerated&&Tuned&&Installed&&!File.Exists(NaturalOff);}}
+ public static void SetNatural(bool value){
+   try{
+     Directory.CreateDirectory(Path.GetDirectoryName(NaturalOff));
+     if(value)File.Delete(NaturalOff);else File.WriteAllText(NaturalOff,"zipvoice");
+     Stop();ReleaseEngine();retryGpu=DateTime.MinValue;
+     if(value)Warm();
+   }catch{System.Windows.MessageBox.Show("无法保存自然声线选项。","爱莉的信箱");}
+ }
  static DateTime retryGpu;
  static readonly string CpuFlag=Path.Combine(Path.GetDirectoryName(UseBaseFlag),"voice-cpu.flag");
  public static bool Accelerated{get{return !File.Exists(CpuFlag);}}
@@ -55,11 +91,16 @@ static partial class Clips {
      if(engineGpu){retryGpu=DateTime.UtcNow.AddMinutes(5);gpu=false;}
      ReleaseEngine();
    }
-   if(engine!=null&&(tuned!=engineTuned||gpu!=engineGpu))ReleaseEngine();
+   bool natural=gpu&&Natural;
+   bool express=natural&&Express;
+   if(engine!=null&&(tuned!=engineTuned||gpu!=engineGpu||natural!=engineNatural||express!=engineExpress))ReleaseEngine();
    if(engine==null){
      var py=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs","Python","Python313","python.exe");
-     var start=new ProcessStartInfo(py,"-I speak.py serve "+(gpu?"gpu":"cpu")){WorkingDirectory=Kit,UseShellExecute=false,RedirectStandardInput=true,RedirectStandardError=true,RedirectStandardOutput=true,CreateNoWindow=true,StandardOutputEncoding=Encoding.ASCII};
+     var start=new ProcessStartInfo(natural?NaturalPython:py,"-I speak.py serve "+(gpu?"gpu":"cpu")){WorkingDirectory=Kit,UseShellExecute=false,RedirectStandardInput=true,RedirectStandardError=true,RedirectStandardOutput=true,CreateNoWindow=true,StandardOutputEncoding=Encoding.ASCII};
      start.EnvironmentVariables["ELYSIA_DECODER"]=tuned?"elysia":"original";
+     if(natural)start.Arguments="-I \""+(express?ExpressScript:NaturalScript)+"\"";
+     engineExpress=express;
+     engineNatural=natural;firstChunk=true;
      engine=Process.Start(start);engineGpu=gpu;engineTuned=tuned;
      engine.BeginErrorReadLine();
    }
@@ -92,8 +133,8 @@ static partial class Clips {
  static readonly System.Collections.Generic.Queue<byte[]> Pending=new System.Collections.Generic.Queue<byte[]>();
  public static bool CheckPlayback;
  public static bool AutoRead=true,ActionOnly;
- public static void SpeakIfEnabled(string text,Action<string> info){
-   if(AutoRead)ReadReply(text,info);
+ public static void SpeakIfEnabled(string text,Action<string> info,string message=null){
+   if(AutoRead)ReadReply(text,info,message);
  }
  public static int Played;
  static void Next(){
@@ -119,29 +160,31 @@ static partial class Clips {
      if(notice!=null)notice("爱莉正在说话…");
    }catch{var info=notice;Stop();if(info!=null)info("语音播放失败");}
  }
- public static async void ReadReply(string text,Action<string> info){
+ public static async void ReadReply(string text,Action<string> info,string message=null){
    if(Muted||Recording||!Configured()||string.IsNullOrWhiteSpace(text))return;
    Stop();notice=info;info("正在合成语音…");
-   var request=Encoding.ASCII.GetBytes(Convert.ToBase64String(Encoding.UTF8.GetBytes(text))+"\n");
    for(int attempt=0;attempt<2;attempt++){
      Process proc=null;
      int count=0;
      try{
        proc=PrepareEngine();synth=proc;
+       var payload=engineExpress?Tone(message)+"\u001e"+text:text;
+       var request=Encoding.ASCII.GetBytes(Convert.ToBase64String(Encoding.UTF8.GetBytes(payload))+"\n");
        var stream=proc.StandardInput.BaseStream;
        await stream.WriteAsync(request,0,request.Length);
        if(proc!=synth)return;
        await stream.FlushAsync();
        while(proc==synth){
          var line=proc.StandardOutput.ReadLineAsync();
-         if(await Task.WhenAny(line,Task.Delay(engineGpu?20000:90000))!=line)throw new TimeoutException();
+         int timeout=engineNatural&&firstChunk?60000:engineExpress?35000:engineGpu?20000:90000;
+         if(await Task.WhenAny(line,Task.Delay(timeout))!=line)throw new TimeoutException();
          string encoded=await line;
          if(proc!=synth)return;
          if(encoded==null)throw new EndOfStreamException();
          if(encoded=="DONE")break;
          byte[] audio=Convert.FromBase64String(encoded);
          if(audio.Length<1000)throw new InvalidDataException();
-         count++;Pending.Enqueue(audio);Next();
+         firstChunk=false;count++;Pending.Enqueue(audio);Next();
        }
        if(synth!=proc)return;
        if(count==0)throw new InvalidDataException();

@@ -9,20 +9,32 @@
 
 ## 下载和启动
 
-v1.2.0 新增陪伴功能，保留原版的捧花图片、飞吻和欢呼表情、五组动作原声、日常与晚安参考音，以及微调后的专属声线。支持 Windows 10 / 11 x64，需 .NET Framework 4.8。程序未签名。
+v1.3.0 新增可选自然声线与情绪语气，保留原版的捧花图片、飞吻和欢呼表情、五组动作原声、日常与晚安参考音，以及微调后的专属声线。支持 Windows 10 / 11 x64，需 .NET Framework 4.8。程序未签名。
 
 | 下载文件 | 用途 |
 | --- | --- |
-| [ElysiaBuddy-Original-v1.2.0-win-x64.zip](https://github.com/Sun-Elysiachlorotica/ElysiaBuddy/releases/download/v1.2.0/ElysiaBuddy-Original-v1.2.0-win-x64.zip) | **先下载这个主包**，约 1.16 GB。包含桌宠、原声、语音模型、CPU 推理组件、FFmpeg 和 WorkBuddy 命令行 |
-| [ElysiaBuddy-Original-v1.1.0-gpu.zip](https://github.com/Sun-Elysiachlorotica/ElysiaBuddy/releases/download/v1.1.0/ElysiaBuddy-Original-v1.1.0-gpu.zip) | 可选，约 922 MB。用于 NVIDIA 显卡加速，需配套 CUDA 运行库，无法单独运行 |
+| [ElysiaBuddy-Original-v1.3.0-win-x64.zip](https://github.com/Sun-Elysiachlorotica/ElysiaBuddy/releases/download/v1.3.0/ElysiaBuddy-Original-v1.3.0-win-x64.zip) | **先下载这个主包**，约 1.24 GB。包含桌宠、原声、语音模型、CPU 推理组件、FFmpeg 和 WorkBuddy 命令行 |
+| [ElysiaBuddy-Original-v1.1.0-gpu.zip](https://github.com/Sun-Elysiachlorotica/ElysiaBuddy/releases/download/v1.1.0/ElysiaBuddy-Original-v1.1.0-gpu.zip) | 可选，约 922 MB。用于 ZipVoice 的 NVIDIA 显卡加速，需配套 CUDA 运行库，无法单独运行 |
 
-已安装 v1.1.0 的用户可以只下载[小型更新包](https://github.com/Sun-Elysiachlorotica/ElysiaBuddy/releases/download/v1.2.0/ElysiaBuddy-Original-v1.2.0-update.zip)。退出爱莉后解压到原安装目录的上一级，合并同名文件夹并替换文件。GPU 扩展沿用 v1.1.0。
+已安装 v1.1.0 或 v1.2.0 的用户可以只下载[小型更新包](https://github.com/Sun-Elysiachlorotica/ElysiaBuddy/releases/download/v1.3.0/ElysiaBuddy-Original-v1.3.0-update.zip)。退出爱莉后解压到原安装目录的上一级，合并同名文件夹并替换文件。GPU 扩展沿用 v1.1.0。
 
 1. 将主包完整解压到简短、可写的目录，如 D:\Pets。打开 **ElysiaBuddy-Original**，双击 **启动爱莉.exe**。不要把启动器和 ElysiaVoice 文件夹分开。
 2. 双击爱莉打开信箱。单击摸头，按住拖动，滚轮缩放。拖到屏幕边缘可收起，点击小信封恢复。再次运行启动器可以找回隐藏的爱莉。
 3. 右键爱莉或托盘信封，进入 **更多 → 对话服务**，按下方说明选择已登录的服务或配置 API。软件不附带账号、密钥或模型额度。
 
 GitHub 自动生成的 Source code 压缩包只提供源码和小型素材。需要直接运行时请用上表的主包。旧的 [v1.0.0 重绘版](https://github.com/Sun-Elysiachlorotica/ElysiaBuddy/releases/tag/v1.0.0) 保留在历史版本中，两版的设置和聊天记录相互独立。
+
+## 自然声线 · v1.3.0
+
+可选安装。默认仍可直接使用原版 ZipVoice。新版提供 GPT-SoVITS V2 和 V2Pro 两套微调声线。V2Pro 会按对话调整语气，并在本机回听合成结果，减少漏读。以普通话为主，中英混读、多音字和长句仍可能读错，也可能有电音。
+
+1. 退出爱莉，准备 NVIDIA 显卡、兼容 CUDA 11.8 的驱动、Python 3.13 x64 和 curl.exe。建议预留至少 10 GB 空间。测试显卡为 RTX 4060 Laptop 8 GB。
+2. 在完整安装目录双击「安装自然声线.cmd」。需要联网访问 PyTorch、PyPI、Hugging Face 和 GitHub。程序会下载数 GB 依赖和基础模型，校验模型并测试两种声线。失败后可重试。无需另装旧版 ZipVoice 显卡扩展。
+3. 提示 Voice engines are ready 后启动爱莉，开启「专属声线」「显卡加速」「自然声线」「情绪语气」。首次加载可能需要几十秒。关闭「情绪语气」切回 V2，关闭「自然声线」切回 ZipVoice。
+
+完整包和更新包均含微调权重与参考特征，无需单独下载 profile13.zip。源码压缩包缺少桌面程序和 VoiceKit，运行请使用上面的 Windows 包。
+
+推理代码节选自 [GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS/tree/6d51ffceafbf240145619af4c92408a6e54b7924)，保留[上游许可](ElysiaVoice/Natural/repo/LICENSE)及文件内声明。为精简推理依赖，t2s_model.py 跳过训练指标，models.py 延迟导入 DiT。安装器使用 [基础模型](https://huggingface.co/lj1995/GPT-SoVITS/tree/8f8857563c040d542de108a2c18b0425abd6c9c5) 和 [sherpa-onnx Paraformer](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models)。仅供个人非商业交流，请遵守各组件和素材的使用条款。
 
 ## 新版信箱 · v1.2.0
 

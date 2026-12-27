@@ -1,0 +1,9 @@
+numpy==2.2.6
+scipy==1.15.3
+transformers==4.52.4
+huggingface-hub==0.31.4
+einops==0.8.2
+jieba==0.42.1
+pypinyin==0.56.0
+cn2an==0.5.24
+setuptools<81

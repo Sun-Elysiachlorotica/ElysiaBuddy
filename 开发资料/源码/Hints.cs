@@ -52,6 +52,8 @@ static class Hints {
      case "选择模型":return "选择当前服务的聊天和看屏模型。切换模型会停止主动看屏，保留聊天和草稿。";
      case "登录 WorkBuddy":return "选择 Chinese Site 完成浏览器授权。若已进入命令行，输入 /login 并回车。";
      case "声音":return "调整朗读、声线和静音，或播放原声台词。";
+     case "情绪语气":return "使用 V2Pro，根据本轮对话自动调整语气。关闭此项恢复之前的 V2 声线。";
+     case "自然声线":return !Clips.Installed?"请先运行安装自然声线.cmd，完成后重启爱莉。":"使用本机微调的 GPT-SoVITS 和离线回听。需开启专属声线与显卡加速，关闭此项可恢复原有 ZipVoice。";
      case "显卡加速":return "优先用 NVIDIA 显卡合成爱莉的声音，空闲五分钟释放。关闭改用 CPU，切换会停止当前朗读。";
      case "贴边收起":return "开启后，拖到屏幕边缘松手只留小信封。点信封就能展开。";
      case "鼠标跟随":return "开启后，爱莉会朝鼠标移动的方向轻轻转头。";

@@ -31,3 +31,11 @@ __pycache__/
 api-profile*
 provider.txt
 watch-settings.txt
+# Local-only inference environment, not bundled in Git
+/ElysiaVoice/Natural/env/
+/ElysiaVoice/Natural/weights/
+/ElysiaVoice/Natural/asr/
+/ElysiaVoice/Natural/next/
+/ElysiaVoice/Natural/*.pt
+/ElysiaVoice/Natural/*.part
+/ElysiaVoice/Natural/*.tar.bz2

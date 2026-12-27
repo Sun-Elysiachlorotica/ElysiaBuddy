@@ -25,7 +25,7 @@ sealed partial class Talk {
    p.Children.Add(new ScrollViewer{Height=103,Content=callState,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});
    var bar=new WrapPanel();p.Children.Add(bar);
    Button start=null;
-   start=JournalButton("接通",()=>{if(calling)return;calling=true;start.IsEnabled=false;StopOutput();ListenTurn();});
+   start=JournalButton("接通",()=>{if(calling)return;calling=true;start.IsEnabled=false;StopOutput();Clips.Warm();ListenTurn();});
    bar.Children.Add(start);bar.Children.Add(JournalButton("打断重听",()=>{if(calling){StopTurn();ListenTurn();}}));
    bar.Children.Add(JournalButton("挂断",w.Close));
    Microsoft.Win32.SessionSwitchEventHandler lockHandler=(s,e)=>Dispatcher.BeginInvoke(new Action(()=>{if(phoneWindow==w)w.Close();}));
@@ -75,7 +75,7 @@ sealed partial class Talk {
      spoken.Add("我："+words);spoken.Add("爱莉："+reply);
      if(spoken.Count>8)spoken.RemoveRange(0,2);
      callState.Text="你说："+words+"\n爱莉："+reply;
-     Clips.ReadReply(reply,s=>{if(n==turn&&s.Contains("失败"))callState.Text=s;});
+     Clips.ReadReply(reply,s=>{if(n==turn&&s.Contains("失败"))callState.Text=s;},words);
      playback.Start();
    }catch{if(n==turn)callState.Text="对话失败，请点打断重听或挂断检查服务。";}
  }

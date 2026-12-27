@@ -1,0 +1,56 @@
+name: Bundle original v1.3.0
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Verify pinned release inputs
+        run: |
+          fetch() {
+            gh api "repos/$GH_REPO/releases/assets/$1" -H 'Accept: application/octet-stream' > "$2"
+            echo "$3  $2" | sha256sum -c -
+          }
+          fetch 950997418 base.zip 1ad27ec2beca841ba851009e70b157e907925c9a7ed9a9998e7d12f41594072a
+          fetch 952841563 overlay.zip 474986394563fe0eebc35f1b2c1af7d42a18b3a1a951b6f77166008462ad1549
+          fetch 952621931 profile.zip bf42944b963ed33eac7ac0ce8cdb40193bb68f9c8e9a31249fd9464aaeff1ed2
+      - name: Assemble archives and verify every file
+        shell: python
+        run: |
+          import hashlib, zipfile
+          root = 'ElysiaBuddy-Original/'
+          def entries(file, prefix=''):
+              archive = zipfile.ZipFile(file)
+              return {prefix+n:(archive,n) for n in archive.namelist()}
+          base = entries('base.zip')
+          patch = entries('overlay.zip')
+          patch.update(entries('profile.zip', root+'ElysiaVoice/Natural/'))
+          assert len(patch)==60 and all(n.startswith(root) and '..' not in n.split('/') for n in patch)
+          assert root+'ElysiaVoice/VoiceKit/sherpa-onnx-zipvoice-distill-fp32-zh-en-emilia/elysia.onnx' in base
+          assert any(n.startswith(root+'ElysiaVoice/VoiceKit/lib/sherpa_onnx/') for n in base)
+          for kind,files in [('update',patch),('win-x64',base|patch)]:
+              file = 'ElysiaBuddy-Original-v1.3.0-'+kind+'.zip'
+              expected = {}
+              with zipfile.ZipFile(file,'w',zipfile.ZIP_DEFLATED,compresslevel=3) as out:
+                  for name,(archive,key) in files.items():
+                      digest = hashlib.sha256()
+                      with archive.open(key) as src, out.open(name,'w') as dst:
+                          while chunk := src.read(1024**2):
+                              digest.update(chunk)
+                              dst.write(chunk)
+                      expected[name] = digest.digest()
+              with zipfile.ZipFile(file) as z:
+                  assert len(z.namelist())==len(expected)
+                  for n in expected:
+                      with z.open(n) as src:
+                          assert hashlib.file_digest(src,'sha256').digest()==expected[n], n
+              print(file, len(files), 'files verified')
+      - name: Upload verified packages
+        run: |
+          sha256sum ElysiaBuddy*.zip
+          gh release upload v1.3.0 ElysiaBuddy*.zip

@@ -59,7 +59,7 @@ partial class Buddy {
        c.Children.Add(Ink("M2,5 H18 M2,10 H18 M2,15 H18 M6,3 V7 M14,8 V12 M8,13 V17",plum));break;
      case "显卡加速":
        c.Children.Add(Ink("M11,1 L3,12 H9 L8,19 L17,8 H11 Z","#B36546","#FFDA96"));break;
-     case "声音":case "自动朗读回复":case "自动朗读点评":case "静音":
+     case "情绪语气":case "自然声线":case "声音":case "自动朗读回复":case "自动朗读点评":case "静音":
        c.Children.Add(Ink("M2,7 H6 L11,3 V17 L6,13 H2Z",plum,"#FFE3EE"));
        c.Children.Add(Ink(label=="静音"?"M14,8 L18,12 M18,8 L14,12":"M14,7 Q17,10 14,13 M16,4 Q22,10 16,16",plum));break;
      case "贴边收起":c.Children.Add(Ink("M17,2 V18 M2,10 H13 M8,5 L13,10 L8,15",plum));break;
@@ -120,7 +120,9 @@ partial class Buddy {
    var profile=Toggle(sound,"专属声线",()=>Clips.Tuned,Clips.SetTuned);
    Toggle(sound,"显卡加速",()=>Clips.Accelerated,Clips.SetAcceleration);
 
-   sound.SubmenuOpened+=delegate{profile.IsEnabled=Clips.CanTune;};
+   var natural=Toggle(sound,"自然声线",()=>Clips.Natural,Clips.SetNatural);
+   var express=Toggle(sound,"情绪语气",()=>Clips.Express,Clips.SetExpress);
+   sound.SubmenuOpened+=delegate{profile.IsEnabled=Clips.CanTune;natural.IsEnabled=Clips.Installed&&Clips.Tuned&&Clips.Accelerated;express.IsEnabled=Clips.Natural;};
    Choice(sound,"暂停 / 继续",Clips.Pause,true);
    Choice(sound,"停止朗读",Clips.Stop);
    var voice=Choice(sound,"原声台词",null,true);
