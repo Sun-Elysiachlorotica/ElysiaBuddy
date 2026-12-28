@@ -1,0 +1,20 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>爱莉 · 实时通话实验</title>
+<style>
+body{margin:6vh auto;padding:0 5%;max-width:590px;background:#fff6f8;color:#513548;font:16px/1.7 "Microsoft YaHei",sans-serif}
+main{background:white;padding:7%;border-radius:28px;box-shadow:0 12px 44px #7a215411}
+input,button,select{font:inherit;padding:.6em .9em;border:1px solid #ebc9d8;border-radius:14px;color:inherit;background:white;margin:5px 0;max-width:100%;box-sizing:border-box}
+input{width:100%}button:enabled{cursor:pointer}button:disabled{opacity:.45}#start,#end:enabled{background:#913b69;color:white}
+small{color:#80546d}output{display:block;background:#fff2f7;padding:12px;border-radius:12px;margin:16px 0}video{width:100%;max-height:180px}h1{margin:0}
+</style>
+<main><small>ELYSIA　/　实验功能</small><h1>陪你聊一会儿</h1>
+<p>接通后，麦克风声音发往 OpenAI Realtime，按 API 用量计费。密钥仅供本机程序本次连接使用。共享默认关闭，开启后每 3 秒检查一次，变化的画面会发给 OpenAI。请避开隐私窗口。</p>
+<input id="key" type="password" autocomplete="off" placeholder="OpenAI API 密钥" aria-label="OpenAI API 密钥">
+<select id="voice" aria-label="声音"><option value="cloud">实时原生语音 · 低延迟</option><option value="local">爱莉本地配音 · 可能稍慢</option></select>
+<div><button id="start">接通</button> <button id="share" disabled>共享窗口</button> <button id="end" disabled>挂断</button></div>
+<output id="status">等你准备好</output>
+<video id="preview" muted playsinline autoplay hidden></video>
+<p id="words"></p><audio id="remote" autoplay></audio>
+<small>可以直接说话打断。共享不含系统声音。挂断后若要再聊，请重新启动实验。只关闭控制台无法保证挂断，请点「挂断」。</small></main>
+<script src="call.js"></script></html>

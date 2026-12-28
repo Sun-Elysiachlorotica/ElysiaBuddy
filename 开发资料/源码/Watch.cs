@@ -8,7 +8,8 @@ using Forms=System.Windows.Forms;
 
 partial class Buddy {
  WatchCard watchCard;
- bool pickingWatch;
+ bool pickingWatch, grabbing, quietWatch;
+ int unanswered;
  GptClient watchRequest;
  readonly DispatcherTimer watchTimer=new DispatcherTimer{Interval=TimeSpan.FromSeconds(1)};
  D.Rectangle watchArea,watchDesktop;
@@ -50,10 +51,10 @@ partial class Buddy {
    catch{StopWatch();MessageBox.Show(this,"主动看屏未能启动，请重新选择。","爱莉 · 主动看屏");}
  }
  void BeginWatch(D.Rectangle area,bool continuous=false){
-   watchEpoch++;watchArea=area;watchDesktop=Forms.SystemInformation.VirtualScreen;
+   quietWatch=false;unanswered=0;watchEpoch++;watchArea=area;watchDesktop=Forms.SystemInformation.VirtualScreen;
    watchSignature=null;watchLast=null;watchRetryAt=0;watchHideAt=0;
    trail=continuous?new WatchTrail():null;
-   nextLocal=0;watchAnchor=-1;watchNext=clock.Elapsed.TotalSeconds+(continuous?7:4);
+   nextLocal=0;watchAnchor=-1;watchNext=clock.Elapsed.TotalSeconds+(continuous?2:4);
    watchCard=new WatchCard(this,StopWatch,continuous);
    watchCard.Closed+=WatchCardClosed;
    UpdateWatch(Chatting?"收起信箱后开始":WatchIdle);
@@ -91,6 +92,7 @@ partial class Buddy {
    Clips.StopComment(CommentAudioStatus);
  }
  void PauseForChat(){
+   unanswered=0;
    if(watchCard==null)return;
    if(trail!=null)trail.Clear(false);
    CancelWatchRequest();watchHideAt=0;
@@ -144,41 +146,51 @@ partial class Buddy {
      if(watchRequest!=null)CancelWatchRequest();
      watchHideAt=0;UpdateWatch("收起信箱后继续");return;
    }
+   if(quietWatch){UpdateWatch("已暂停 · 信箱说可以说话了");return;}
    if(pause()){
      if(trail!=null){trail.Clear(true);watchLast=null;watchSignature=null;}
-     if(watchRequest!=null||watchHideAt>0)CancelWatchRequest();
+     if(grabbing||watchRequest!=null||watchHideAt>0)CancelWatchRequest();
      watchHideAt=0;UpdateWatch("看屏已暂停");return;
    }
-   if(watchRequest!=null)return;
+   if(grabbing||(watchRequest!=null&&trail==null))return;
    if(watchHideAt>now&&trail==null)return;
    if(watchHideAt<=now)watchHideAt=0;
    if(now<watchRetryAt)return;
    if(trail==null){
      if(now<watchNext||!CanComment(pause)){UpdateWatch(WatchIdle);return;}
    }else{
-     if(watchHideAt==0)UpdateWatch(WatchIdle);
+     if(watchRequest==null&&watchHideAt==0)UpdateWatch(WatchIdle);
      if(now<nextLocal||MenuShowing||IsMouseCaptured)return;
-     nextLocal=now+3;
+     nextLocal=now+1;
    }
-   var client=new GptClient();watchRequest=client;
+   GptClient client=null;
    var epoch=watchEpoch;
    try{
      var rect=watchArea;
      var masks=new[]{WatchMask(this),WatchMask(watchCard)};
      var previous=trail==null?watchSignature:null;
-     var shot=await Task.Run(()=>capture(rect,masks,previous));
-     if(!ValidTurn(epoch,client))return;
+     WatchFrame shot;
+     grabbing=true;
+     try{shot=await Task.Run(()=>capture(rect,masks,previous));}
+     finally{grabbing=false;}
+     if(epoch!=watchEpoch||watchCard==null||!IsVisible||!watchCard.IsVisible||
+        watchDesktop!=Forms.SystemInformation.VirtualScreen)return;
      if(trail!=null){
-       if(pause()){trail.Clear(true);watchLast=null;watchSignature=null;return;}
+       if(pause()){trail.Clear(true);watchLast=null;watchSignature=null;CancelWatchRequest();return;}
        if(shot==null||Chatting||MenuShowing||IsMouseCaptured){trail.Clear(false);return;}
        trail.Push(shot,now);
-       if(now<watchNext||watchHideAt>now||Clips.Speaking)return;
+       if(watchRequest!=null||now<watchNext||watchHideAt>now||Clips.Speaking)return;
+       if(watchOptions.Interval==5&&watchAnchor>=0){
+         if(!trail.Ready(watchSignature,now-watchAnchor))return;
+         if(!trail.Major(watchSignature)&&now-lastCommentAt<Math.Min(60,unanswered*10))return;
+       }
        shot.Batch=trail.Take(watchSignature,now);
        if(shot.Batch==null)return;
      }else{
        watchNext=clock.Elapsed.TotalSeconds+6;
        if(shot==null||!CanComment(pause))return;
      }
+     client=new GptClient();watchRequest=client;
      var last=watchLast;
      ScheduleWatch(clock.Elapsed.TotalSeconds);
      UpdateWatch("正在看…");
@@ -187,18 +199,27 @@ partial class Buddy {
      if(!ValidTurn(epoch,client))return;
      if(trail!=null){
        if(pause()){trail.Clear(true);watchLast=null;watchSignature=null;return;}
+       if(Chatting||MenuShowing||IsMouseCaptured)return;
+       if(clock.Elapsed.TotalSeconds-shot.Batch.At>30||
+          (watchOptions.Interval==5&&trail.Settled&&trail.Major(shot.Signature))){
+         UpdateWatch(WatchIdle);return;
+       }
        trail.Remember(shot.Batch);
      }
      watchSignature=shot.Signature;
      if(reply==null||!CanComment(pause)){UpdateWatch(WatchIdle);return;}
+     if(trail!=null)unanswered=Math.Min(6,unanswered+1);
      watchLast=reply;lastCommentAt=clock.Elapsed.TotalSeconds;
-     var time=clock.Elapsed.TotalSeconds;ScheduleWatch(time);watchHideAt=Math.Min(time+16,watchNext);
+     var time=clock.Elapsed.TotalSeconds;
+     if(trail==null)ScheduleWatch(time);
+     watchHideAt=trail==null?Math.Min(time+16,watchNext):time+Math.Min(4,watchOptions.Interval);
      UpdateWatch("爱莉 · 看屏中",reply);
      if(watchOptions.ReadAloud&&!Clips.Muted){
        if(Clips.Configured())Clips.ReadReply(reply,CommentAudioStatus);
        else UpdateWatch("缺少朗读音源",reply);
      }
    }catch(Exception ex){
+     if(client==null){if(epoch==watchEpoch)throw;return;}
      if(!ValidTurn(epoch,client))return;
      if(ex is WorkBuddyLoginException){
        StopWatch();

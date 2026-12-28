@@ -11,11 +11,27 @@ internal sealed class WatchTrail {
    internal double Time;
  }
  readonly List<View> views=new List<View>();
+ // Large changes are measured against the last upload, not the last tick.
+ byte[] previous;
+ internal bool Settled {get;private set;}
+ internal bool Major(byte[] baseline){
+   if(previous==null||baseline==null||baseline.Length!=previous.Length)return false;
+   int moved=0;
+   for(int i=0;i<previous.Length;i+=3){
+     int delta=0;
+     for(int j=i;j<i+3;j++)delta+=Math.Abs(previous[j]-baseline[j]);
+     if(delta>=105)moved++;
+   }
+   return moved*15>=previous.Length;
+ }
+ internal bool Ready(byte[] baseline,double elapsed){
+   return elapsed>=15||(elapsed>=5&&Settled&&Major(baseline));
+ }
  string activity;
  double seen;
  internal int Count{get{return views.Count;}}
  internal void Clear(bool forget){
-   views.Clear();
+   views.Clear();previous=null;Settled=false;
    if(forget)activity=null;
  }
  internal void Expire(double now){
@@ -24,6 +40,8 @@ internal sealed class WatchTrail {
  }
  internal void Push(WatchFrame frame,double now){
    Expire(now);
+   Settled=previous!=null&&!WatchFrame.Changed(previous,frame.Signature);
+   previous=frame.Signature;
    if(views.Count>0&&!WatchFrame.Changed(views[views.Count-1].Frame.Signature,frame.Signature)){
      views.RemoveAt(views.Count-1);
    }else if(views.Count==3)views.RemoveAt(1);
@@ -86,6 +104,17 @@ partial class Buddy {
  WatchTrail trail;
  double nextLocal;
  double lastCommentAt;
+ internal string QuietCommand(string text){
+   if(watchCard==null)return null;
+   string cmd=text.Trim().TrimEnd('。','！','!','啦','吧');
+   if(cmd=="先别说话"||cmd=="暂停看屏"){
+     quietWatch=true;PauseForChat();return "好，我暂停看屏了。说「可以说话了」就能继续。";
+   }
+   if(cmd=="可以说话了"||cmd=="继续看屏"){
+     quietWatch=false;return "好呀，收起信箱后我会继续看。";
+   }
+   return null;
+ }
  internal string ActivityAnswer(){
    if(trail==null)return "我还没在连续看屏。右键选「更多 → 连续看屏」，框选后我就能跟着你的进度看啦。";
    return trail.Answer(clock.Elapsed.TotalSeconds);
@@ -102,16 +131,18 @@ sealed partial class Talk {
    return Regex.IsMatch(text,@"^(?:爱莉(?:希雅)?[，, ]*)?(?:你(?:知道|觉得|猜猜?|看出|看得出|能看出|能看出来|能看懂|看懂|能判断|能理解))?我(?:刚才|刚刚|现在|目前|之前|这会儿|最近)?(?:正|都)?(?:在)?(?:做什么|干什么|干嘛|忙什么|弄什么|干啥|做啥|忙啥|做了什么|干了什么)(?:了|呢|呀|啊|吗|么|嘛|啦|吧)*[？?。！!~～]*$");
  }
  bool ActivityQuestion(string text){
-   if(!AsksActivity(text))return false;
    var pet=Owner as Buddy;
    if(pet==null)return false;
+   string answer=pet.QuietCommand(text);
+   bool command=answer!=null;
+   if(!command&&!AsksActivity(text))return false;
    StopOutput();
-   string answer=pet.ActivityAnswer();
+   if(!command)answer=pet.ActivityAnswer();
    ClearActivity();
    Bubble(text,true);activityBubbles.Add(feed.Children[feed.Children.Count-1]);
    Bubble(answer,false);activityBubbles.Add(feed.Children[feed.Children.Count-1]);
    input.Clear();FocusInput();
-   Clips.SpeakIfEnabled(answer,s=>status.Text=s);
+   if(!command)Clips.SpeakIfEnabled(answer,s=>status.Text=s);
    return true;
  }
 }

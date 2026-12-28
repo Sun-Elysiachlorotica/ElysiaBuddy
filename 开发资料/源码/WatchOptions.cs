@@ -4,7 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 
 sealed class WatchOptions {
- internal static readonly int[] Seconds={15,30,60,120,300,600};
+ internal static readonly int[] Seconds={5,15,30,60,120,300,600};
  internal static string Label(int seconds){return seconds<60?seconds+" 秒":seconds/60+" 分钟";}
  internal int Interval=120;
  internal bool ReadAloud=true;
@@ -55,7 +55,7 @@ partial class Buddy {
    Toggle(menu,"自动朗读点评",()=>watchOptions.ReadAloud,v=>SetWatchOptions(watchOptions.Interval,v));
    foreach(int value in WatchOptions.Seconds){
      int seconds=value;
-     var it=Choice(menu,WatchOptions.Label(seconds),()=>SetWatchOptions(seconds,watchOptions.ReadAloud),seconds==WatchOptions.Seconds[0]);
+     var it=Choice(menu,seconds==5?"灵敏 · 最快 5 秒（更多额度）":WatchOptions.Label(seconds),()=>SetWatchOptions(seconds,watchOptions.ReadAloud),seconds==WatchOptions.Seconds[0]);
      it.IsCheckable=true;
      menu.SubmenuOpened+=delegate{it.IsChecked=watchOptions.Interval==seconds;};
    }

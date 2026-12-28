@@ -111,6 +111,13 @@ partial class Buddy {
      sequence.IsEnabled=!pickingWatch&&(watchCard==null||trail!=null);
    };
    AddWatchOptions(more);
+   Choice(more,"实时通话实验",()=>{
+     if(watchCard!=null){System.Windows.MessageBox.Show("请先停止桌面看屏。");return;}
+     try{
+       var cmd=System.IO.Path.GetFullPath(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory,@"..\..\实时通话实验.cmd"));
+       System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(cmd){UseShellExecute=true,WorkingDirectory=System.IO.Path.GetDirectoryName(cmd)});
+     }catch{System.Windows.MessageBox.Show("找不到实时通话组件，请检查安装目录。");}
+   });
    AddServiceMenu(more);
    Choice(more,"回到右下角",Home,true);
    Choice(more,"隐藏",()=>{if(talk!=null)talk.Hide();Hide();});

@@ -56,7 +56,7 @@ sealed partial class Talk {
    layer.Children.Add(edge);
    var hint=Box("#FFF5F9",16,12);hint.Child=Label(interval!=null?"主动看屏   ·   框选后自动发给 "+ChatService.Recipient+"，最多每 "+interval+" 一次   ·   空格选整屏，Esc 取消\n固定区域内的其他窗口也可能入镜，请避开私人内容。此功能使用 "+ChatService.Quota+" 额度。":"拖动框选    ·    空格选当前屏幕    ·    Esc 或右键取消",14,"#8F345C");
    var mon=F.Screen.FromPoint(F.Cursor.Position).Bounds;
-   if(continuous)hint.Child=Label("连续看屏   ·   约每 3 秒在本机取样，最多每 "+interval+" 发一组给 "+ChatService.Recipient+"\n每组最多 3 张选区画面，使用 "+ChatService.Quota+" 额度。请避开私人信息。空格选整屏，Esc 取消。",14,"#8F345C");
+   if(continuous)hint.Child=Label("连续看屏   ·   约每 1 秒在本机取样，最多每 "+interval+" 发一组给 "+ChatService.Recipient+"\n每组最多 3 张选区画面，使用 "+ChatService.Quota+" 额度。请避开私人信息。空格选整屏，Esc 取消。",14,"#8F345C");
    hint.Measure(new Size(w,h));
    Put(layer,hint,Math.Max(0,(mon.Left-desktop.Left+mon.Width*.5)/dpi.M11-hint.DesiredSize.Width*.5),(mon.Top-desktop.Top)/dpi.M22+24);
    var selected=Int32Rect.Empty;

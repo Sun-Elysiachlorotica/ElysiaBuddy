@@ -9,20 +9,30 @@
 
 ## 下载和启动
 
-v1.3.0 新增可选自然声线与情绪语气，保留原版的捧花图片、飞吻和欢呼表情、五组动作原声、日常与晚安参考音，以及微调后的专属声线。支持 Windows 10 / 11 x64，需 .NET Framework 4.8。程序未签名。
+v1.4.0 新增灵敏看屏和实时通话实验，保留原版的捧花图片、飞吻和欢呼表情、五组动作原声、日常与晚安参考音，以及微调后的专属声线。支持 Windows 10 / 11 x64，需 .NET Framework 4.8。程序未签名。
 
 | 下载文件 | 用途 |
 | --- | --- |
-| [ElysiaBuddy-Original-v1.3.0-win-x64.zip](https://github.com/Sun-Elysiachlorotica/ElysiaBuddy/releases/download/v1.3.0/ElysiaBuddy-Original-v1.3.0-win-x64.zip) | **先下载这个主包**，约 1.24 GB。包含桌宠、原声、语音模型、CPU 推理组件、FFmpeg 和 WorkBuddy 命令行 |
+| [ElysiaBuddy-Original-v1.4.0-win-x64.zip](https://github.com/Sun-Elysiachlorotica/ElysiaBuddy/releases/download/v1.4.0/ElysiaBuddy-Original-v1.4.0-win-x64.zip) | **先下载这个主包**，约 1.24 GB。包含桌宠、原声、语音模型、CPU 推理组件、FFmpeg 和 WorkBuddy 命令行 |
 | [ElysiaBuddy-Original-v1.1.0-gpu.zip](https://github.com/Sun-Elysiachlorotica/ElysiaBuddy/releases/download/v1.1.0/ElysiaBuddy-Original-v1.1.0-gpu.zip) | 可选，约 922 MB。用于 ZipVoice 的 NVIDIA 显卡加速，需配套 CUDA 运行库，无法单独运行 |
 
-已安装 v1.1.0 或 v1.2.0 的用户可以只下载[小型更新包](https://github.com/Sun-Elysiachlorotica/ElysiaBuddy/releases/download/v1.3.0/ElysiaBuddy-Original-v1.3.0-update.zip)。退出爱莉后解压到原安装目录的上一级，合并同名文件夹并替换文件。GPU 扩展沿用 v1.1.0。
+已安装 v1.3.0 的用户可以只下载[小型更新包](https://github.com/Sun-Elysiachlorotica/ElysiaBuddy/releases/download/v1.4.0/ElysiaBuddy-Original-v1.4.0-update.zip)。退出爱莉后解压到原安装目录的上一级，合并同名文件夹并替换文件。GPU 扩展沿用 v1.1.0。
 
 1. 将主包完整解压到简短、可写的目录，如 D:\Pets。打开 **ElysiaBuddy-Original**，双击 **启动爱莉.exe**。不要把启动器和 ElysiaVoice 文件夹分开。
 2. 双击爱莉打开信箱。单击摸头，按住拖动，滚轮缩放。拖到屏幕边缘可收起，点击小信封恢复。再次运行启动器可以找回隐藏的爱莉。
 3. 右键爱莉或托盘信封，进入 **更多 → 对话服务**，按下方说明选择已登录的服务或配置 API。软件不附带账号、密钥或模型额度。
 
 GitHub 自动生成的 Source code 压缩包只提供源码和小型素材。需要直接运行时请用上表的主包。旧的 [v1.0.0 重绘版](https://github.com/Sun-Elysiachlorotica/ElysiaBuddy/releases/tag/v1.0.0) 保留在历史版本中，两版的设置和聊天记录相互独立。
+
+## 连续看屏与实时通话 · v1.4.0
+
+- 右键「更多 → 连续看屏」，框选后约每秒采样，首次约 2 秒后尝试分析。等回复时仍在本机采样，同一时间只发送一组，最多 3 张。云端响应时间另计。
+- 「更多 → 看屏设置」新增「灵敏」。连续模式遇到明显变化且画面稳定时最快 5 秒发一组，其他变化通常至少等 15 秒，长时间没有互动时放慢普通点评。原有设置保留。间隔短会增加用量。信箱输入「先别说话」暂停桌面看屏，输入「可以说话了」后收起信箱继续。
+- 「更多 → 实时通话实验」另开浏览器，需 Python 3.13 x64、麦克风、Chrome 或 Edge 和有 Realtime 权限的 OpenAI API 密钥。与 WorkBuddy 独立计费。密钥仅供本机桥接进程建立本次连接，不写入文件。启动后请在 5 分钟内接通。
+- 通话通过 WebRTC 传输麦克风语音。共享需另行选择，约每 3 秒检查一次，变化的画面以压缩图片发往 OpenAI，不传系统声音。通话共享没有桌面版的敏感窗口检测，请只选择安全窗口。长时间共享会增加费用。用完点击「挂断」。
+- 默认使用服务原生声音。选「爱莉本地配音」会等文字生成后在本机朗读，优先使用已安装的自然声线，否则使用 CPU 版 ZipVoice。实时通话属于实验功能，尚未完成付费服务实机联调。
+
+设计参考了 [DragonBot](https://github.com/Silverdragon003/dragonbot) 的陪伴功能。新增实现独立编写，不含该项目源码或素材。通话接口参考 [OpenAI WebRTC](https://developers.openai.com/api/docs/guides/realtime-webrtc)。
 
 ## 自然声线 · v1.3.0
 
@@ -32,7 +42,7 @@ GitHub 自动生成的 Source code 压缩包只提供源码和小型素材。需
 2. 在完整安装目录双击「安装自然声线.cmd」。需要联网访问 PyTorch、PyPI、Hugging Face 和 GitHub。程序会下载数 GB 依赖和基础模型，校验模型并测试两种声线。失败后可重试。无需另装旧版 ZipVoice 显卡扩展。
 3. 提示 Voice engines are ready 后启动爱莉，开启「专属声线」「显卡加速」「自然声线」「情绪语气」。首次加载可能需要几十秒。关闭「情绪语气」切回 V2，关闭「自然声线」切回 ZipVoice。
 
-完整包和更新包均含微调权重与参考特征，无需单独下载 profile13.zip。源码压缩包缺少桌面程序和 VoiceKit，运行请使用上面的 Windows 包。
+完整包内含微调权重与参考特征，更新包沿用 v1.3.0 的模型，无需单独下载 profile13.zip。源码压缩包缺少桌面程序和 VoiceKit，运行请使用上面的 Windows 包。
 
 推理代码节选自 [GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS/tree/6d51ffceafbf240145619af4c92408a6e54b7924)，保留[上游许可](ElysiaVoice/Natural/repo/LICENSE)及文件内声明。为精简推理依赖，t2s_model.py 跳过训练指标，models.py 延迟导入 DiT。安装器使用 [基础模型](https://huggingface.co/lj1995/GPT-SoVITS/tree/8f8857563c040d542de108a2c18b0425abd6c9c5) 和 [sherpa-onnx Paraformer](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models)。仅供个人非商业交流，请遵守各组件和素材的使用条款。
 
@@ -76,7 +86,7 @@ GitHub 自动生成的 Source code 压缩包只提供源码和小型素材。需
 <a id="privacy"></a>
 ## 看屏与隐私
 
-「看屏」可框选并预览，寄出后才发送。手动开启「更多 → 主动看屏」或「连续看屏」后，变化的选区画面会自动发给当前对话服务，可能消耗额度。连续模式每约 3 秒在本机取样，每轮最多发送 3 张图。在「看屏设置」调整发送间隔和自动朗读。查看私人内容前请先点「停止」。
+「看屏」可框选并预览，寄出后才发送。手动开启「更多 → 主动看屏」或「连续看屏」后，变化的选区画面会自动发给当前对话服务，可能消耗额度。连续模式每约 1 秒在本机取样，每轮最多发送 3 张图。在「看屏设置」调整发送间隔和自动朗读。查看私人内容前请先点「停止」。
 
 原版在 **%LOCALAPPDATA%\ElysiaBuddy** 保存配置、对话和记忆。在已有原版的电脑上启动会沿用当前 Windows 用户的数据。分发包不含个人聊天、账户登录信息或 API 密钥。请勿把自己的数据目录交给他人。
 
